@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#09090d">
+<title>المافيا | ليلة المدينة</title>
+<style>
+:root{--bg:#09090d;--panel:#15151d;--panel2:#1d1d28;--red:#a51f32;--red2:#e23b50;--gold:#d7b36a;--text:#f4f0ea;--muted:#aaa4a8;--line:#34313b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#3a1720 0,#151018 34%,var(--bg) 72%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:0;cursor:pointer}
+.wrap{max-width:620px;margin:auto;padding:20px 16px 40px}
+header{text-align:center;padding:18px 0 22px}
+.sig{font-size:42px;filter:drop-shadow(0 0 16px #a51f32)}
+h1{font-size:32px;letter-spacing:1px;margin:8px 0 4px;color:#f6e9e5}
+.sub{color:var(--muted);font-size:13px}
+.card{background:linear-gradient(145deg,#1c1a23,#111117);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 12px 32px #0007}
+h2{font-size:20px;margin:0 0 14px;color:var(--gold)}
+p{line-height:1.8;color:#d4cdd0}
+label{display:block;color:#d9d2d5;margin:12px 0 7px}
+input{width:100%;background:#0d0d13;border:1px solid #48404a;color:white;border-radius:12px;padding:14px;outline:none}
+input:focus{border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pick{background:#24212b;color:#ddd;border:1px solid #45404b;border-radius:12px;padding:13px 4px;font-weight:bold}
+.pick.active{background:#481b26;border-color:var(--red2);color:#fff;box-shadow:inset 0 0 0 1px #e23b50}
+.primary,.secondary,.danger{width:100%;padding:15px;border-radius:12px;font-weight:bold;margin-top:12px}
+.primary{background:linear-gradient(100deg,#7d1829,#bd293d);color:white;box-shadow:0 7px 20px #8d1c3044}
+.secondary{background:#282530;color:#f0e9ec;border:1px solid #514a56}
+.danger{background:#3b1720;color:#ffbdc5;border:1px solid #7e2938}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.rolebox{text-align:center;padding:26px 15px;border:1px solid #5c3540;border-radius:18px;background:radial-gradient(circle at 50% 0,#4a1c2a,#17141d 65%)}
+.roleicon{font-size:54px;margin:8px}
+.role-name{font-size:29px;color:var(--gold);margin:8px}
+.role-desc{color:#e4dadd;line-height:1.9}
+.notice{padding:12px;border-radius:12px;background:#211b25;border-right:3px solid var(--gold);color:#d8cbd0;line-height:1.7;margin:12px 0}
+.pill{display:inline-block;background:#29232c;color:#d8c5ca;border:1px solid #49333d;border-radius:99px;padding:6px 10px;font-size:12px;margin:3px}
+.player{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#201e27;border:1px solid #35313b;border-radius:11px;margin:7px 0}
+.player.dead{opacity:.4;text-decoration:line-through}
+.player button{background:#3a1b25;color:#fff;padding:8px 12px;border-radius:9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{padding:13px 8px;border-radius:11px;background:#292530;color:white;border:1px solid #49414c}
+.actions button.selected{background:#55202c;border-color:#e23b50}
+footer{text-align:center;color:#77717a;font-size:11px;padding:22px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="sig">♠</div><h1>المافيا</h1><div class="sub">ليلة المدينة • لا تثق بأحد</div></header>
+
+<section id="setup" class="card">
+<h2>ابدأ ليلة جديدة</h2>
+<p>اختاروا عدد اللاعبين، واكتبوا أسماءهم. مرّروا الهاتف بينهم حتى يشاهد كل لاعب دوره بسرية.</p>
+<label>عدد اللاعبين</label>
+<div class="grid" id="countPicks">
+<button class="pick active" data-n="3">3</button><button class="pick" data-n="5">5</button><button class="pick" data-n="7">7</button><button class="pick" data-n="10">10</button>
+</div>
+<div class="notice" id="roleInfo">تجربة لاعبين: مافيا واحدة ومواطن واحد. اللعب المتوازن يكون أفضل مع 5 لاعبين أو أكثر.</div>
+<div id="nameInputs"></div>
+<button class="primary" id="deal">وزّع الأدوار السرية</button>
+</section>
+
+<section id="reveal" class="card hidden">
+<h2 id="revealTitle">مرّر الهاتف</h2>
+<div class="rolebox">
+<div class="small" id="revealStep">اللاعب 1</div>
+<div class="roleicon" id="roleIcon">🌑</div>
+<div class="role-name" id="roleName">دورك سري</div>
+<div class="role-desc" id="roleDesc">اضغط لإظهار دورك، وتأكد ألا ينظر أحد إلى الشاشة.</div>
+</div>
+<button class="primary" id="showRole">اكشف دوري</button>
+<button class="secondary hidden" id="hideRole">إخفاء الدور وتسليم الهاتف</button>
+</section>
+
+<section id="game" class="card hidden">
+<h2 id="phaseTitle">الليل نزل على المدينة</h2>
+<div class="notice" id="phaseText"></div>
+<div id="phaseContent"></div>
+<button class="primary hidden" id="nextPhase">متابعة</button>
+</section>
+
+<section id="end" class="card hidden">
+<h2>انتهت اللعبة</h2><div class="rolebox"><div class="roleicon">🏆</div><div class="role-name" id="winner"></div><div id="endText" class="role-desc"></div></div>
+<button class="primary" onclick="location.reload()">لعبة جديدة</button>
+</section>
+<footer>لعبة محلية على هاتف واحد • اجعلوا الشاشة بعيدة عن أعين الآخرين</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let count=3,names=[],players=[],revealIndex=0,phase='reveal',nightTarget=null,saveTarget=null,investigation=null,votes={},alive=[],roleShown=false,nightQueue=[],queueIndex=0,actionData={};
+const roleInfo={
+ mafia:{name:'المافيا',icon:'🕶️',desc:'أنت من المافيا. في الليل اختر لاعباً لإخراجه من اللعبة. في النهار حاول ألا تكشف هويتك.'},
+ citizen:{name:'مواطن',icon:'🧑‍🤝‍🧑',desc:'أنت مواطن. ناقشوا الأدلة في النهار وصوّتوا لاكتشاف المافيا.'},
+ doctor:{name:'الطبيب',icon:'🩺',desc:'في كل ليلة اختر لاعباً واحداً لتحميه من هجوم المافيا. يمكنك حماية نفسك.'},
+ detective:{name:'المحقق',icon:'🔎',desc:'في كل ليلة اختر لاعباً لتفحصه. ستعرف إن كان من المافيا أم لا.'}
+};
+function roleCounts(n){if(n===3)return ['mafia','citizen','citizen'];let a=Array(n).fill('citizen');let k=0;a[k++]='mafia';if(n===10){a[k++]='mafia';a[k++]='mafia';}a[k++]='doctor';a[k++]='detective';return a;}
+function setCount(n){count=n;document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('active',+b.dataset.n===n));$('nameInputs').innerHTML='';for(let i=0;i<n;i++){let l=document.createElement('label');l.textContent='اسم اللاعب '+(i+1);let inp=document.createElement('input');inp.placeholder='اللاعب '+(i+1);inp.value='اللاعب '+(i+1);inp.maxLength=18;inp.id='p'+i;$('nameInputs').append(l,inp);}let r=roleCounts(n);$('roleInfo').textContent='الأدوار: '+r.filter(x=>x==='mafia').length+' مافيا، '+(r.includes('doctor')?'طبيب، ':'')+(r.includes('detective')?'محقق، ':'')+(r.filter(x=>x==='citizen').length)+' مواطن. '+(n===2?'هذه نسخة تجريبية سريعة وغير متوازنة.':'');}
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>setCount(+b.dataset.n));setCount(3);
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+$('deal').onclick=()=>{names=Array.from({length:count},(_,i)=>$('p'+i).value.trim()||'اللاعب '+(i+1));let roles=shuffle(roleCounts(count));players=names.map((name,i)=>({name,seat:i+1,role:roles[i],alive:true}));revealIndex=0;$('setup').classList.add('hidden');$('reveal').classList.remove('hidden');renderReveal();};
+function renderReveal(){roleShown=false;$('revealStep').textContent='سلّم الهاتف إلى '+players[revealIndex].name;$('roleIcon').textContent='🌑';$('roleName').textContent='دورك سري';$('roleDesc').textContent='اضغط لإظهار دورك، وتأكد ألا ينظر أحد إلى الشاشة.';$('showRole').classList.remove('hidden');$('hideRole').classList.add('hidden');$('revealTitle').textContent='مرّر الهاتف';}
+$('showRole').onclick=()=>{let p=players[revealIndex],r=roleInfo[p.role];roleShown=true;$('roleIcon').textContent=r.icon;$('roleName').textContent=r.name;$('roleDesc').textContent=r.desc;$('showRole').classList.add('hidden');$('hideRole').classList.remove('hidden');$('revealTitle').textContent='لا تدع أحداً يرى دورك';};
+$('hideRole').onclick=()=>{revealIndex++;if(revealIndex<players.length)renderReveal();else startNight();};
+function alivePlayers(){return players.filter(p=>p.alive);}
+function showGame(title,text){$('reveal').classList.add('hidden');$('game').classList.remove('hidden');$('phaseTitle').textContent=title;$('phaseText').textContent=text;$('phaseContent').innerHTML='';$('nextPhase').classList.add('hidden');}
+function startNight(){phase='night';nightTarget=null;saveTarget=null;investigation=null;alive=alivePlayers();nightQueue=[];if(players.some(p=>p.alive&&p.role==='mafia'))nightQueue.push('mafia');if(players.some(p=>p.alive&&p.role==='doctor'))nightQueue.push('doctor');if(players.some(p=>p.alive&&p.role==='detective'))nightQueue.push('detective');queueIndex=0;showGame('🌙 الليل نزل على المدينة','الجميع يغمض عينيه. مرّروا الهاتف بصمت، وكل دور ينفّذ مهمته بسرية.');nightStep();}
+function chooseScreen(title,desc,options,onPick){$('phaseTitle').textContent=title;$('phaseText').textContent=desc;let box=$('phaseContent');box.innerHTML='';options.forEach((p,i)=>{let b=document.createElement('button');b.className='secondary';b.style.marginTop='7px';b.textContent=p.name;b.onclick=()=>onPick(p);box.appendChild(b);});}
+function nightStep(){if(queueIndex>=nightQueue.length){resolveNight();return;}let role=nightQueue[queueIndex++],eligible=alivePlayers();if(role==='mafia'){let m=players.find(p=>p.alive&&p.role==='mafia');chooseScreen('🌑 دور سري','مرّر الهاتف إلى اللاعب رقم '+m.seat+' فقط، ثم اختر لاعباً.',eligible.filter(p=>p.role!=='mafia'),p=>{nightTarget=p;nightStep();});}
+else if(role==='doctor'){let d=players.find(p=>p.alive&&p.role==='doctor');chooseScreen('🌑 دور سري','مرّر الهاتف إلى اللاعب رقم '+d.seat+' فقط، ثم اختر من تحميه.',eligible,p=>{saveTarget=p;nightStep();});}
+else{let d=players.find(p=>p.alive&&p.role==='detective');chooseScreen('🌑 دور سري','مرّر الهاتف إلى اللاعب رقم '+d.seat+' فقط، ثم اختر لاعباً للتحقيق معه.',eligible.filter(p=>p!==d),p=>{investigation={name:p.name,isMafia:p.role==='mafia'};alert(investigation.isMafia?'نتيجة التحقيق: هذا اللاعب من المافيا.':'نتيجة التحقيق: هذا اللاعب ليس من المافيا.');nightStep();});}}
+function resolveNight(){if(nightTarget&&nightTarget!==saveTarget)nightTarget.alive=false;let dead=nightTarget&&!nightTarget.alive?nightTarget.name:null;showGame('☀️ أشرقت الشمس',dead?'لم ينجُ '+dead+' من هجوم الليل.':'لم يخرج أحد من اللعبة هذه الليلة.');if(checkWinner())return;dayDiscussion();}
+function dayDiscussion(){let box=$('phaseContent');box.innerHTML='<p>ناقشوا فيما بينكم: من تتوقعون أنه من المافيا؟ ثم ابدأوا التصويت السري واحداً تلو الآخر.</p>';let b=document.createElement('button');b.className='primary';b.textContent='ابدأ التصويت';b.onclick=startVoting;box.appendChild(b);}
+function startVoting(){phase='vote';votes={};let voters=alivePlayers();let i=0;showGame('🗳️ التصويت','مرّروا الهاتف لكل لاعب حي. كل لاعب يختار سراً من يريد التصويت ضده.');voteNext(voters,i);}
+function voteNext(voters,i){if(i>=voters.length){let tally={};Object.values(votes).forEach(v=>tally[v]=(tally[v]||0)+1);let max=Math.max(...Object.values(tally));let tied=Object.keys(tally).filter(k=>tally[k]===max);let box=$('phaseContent');box.innerHTML='<p>انتهى التصويت.</p>';if(tied.length===1){let out=players.find(p=>p.name===tied[0]);out.alive=false;let p=document.createElement('p');p.textContent='تم إخراج '+out.name+' من اللعبة. دوره كان: '+roleInfo[out.role].name+'.';box.appendChild(p);}else{let p=document.createElement('p');p.textContent='تعادل التصويت؛ لم يخرج أحد.';box.appendChild(p);}if(checkWinner())return;let b=document.createElement('button');b.className='primary';b.textContent='ابدأ الليل التالي';b.onclick=startNight;box.appendChild(b);return;}
+let voter=voters[i];chooseScreen('🗳️ التصويت السري','مرّر الهاتف إلى اللاعب رقم '+voter.seat+' فقط، ثم اختر لاعباً واحداً. لا تصوّت لنفسك.',voters.filter(p=>p!==voter),p=>{votes[voter.name]=p.name;voteNext(voters,i+1);});}
+function checkWinner(){let m=players.filter(p=>p.alive&&p.role==='mafia').length,c=players.filter(p=>p.alive&&p.role!=='mafia').length;if(m===0){endGame('فاز المواطنون!','نجحتم في كشف جميع أفراد المافيا.');return true;}if(m>=c){endGame('فازت المافيا!','أصبح عدد أفراد المافيا مساوياً لعدد بقية اللاعبين أو أكبر.');return true;}return false;}
+function endGame(title,desc){$('game').classList.add('hidden');$('end').classList.remove('hidden');$('winner').textContent=title;$('endText').textContent=desc+' الأدوار: '+players.map(p=>p.name+' — '+roleInfo[p.role].name).join(' | ');}
+</script>
+</body></html>
